@@ -19,7 +19,7 @@ const SITE = {
   // The descriptions are placeholders: replace them with how your services really work.
   modes: [
     { id: "metro", name: "Metro", letter: "M", color: "#3c44aa", textColor: "#ffffff", text: "Placeholder: describe the metro, such as where it runs and how often." },
-    { id: "light-rail", name: "Light Rail", letter: "L", color: "#3ab3da", textColor: "#0f1e44", text: "Two light rail lines, the Blue Line and the Red Line, link Union Station, Belasco City, Redsburgh and Pacific Central.", photo: "photos/light-rail.jpg", photoAlt: "A light rail train waiting at a night platform at Junction Rd, its sign reading Centralia Commons." },
+    { id: "light-rail", name: "Light Rail", letter: "L", color: "#3ab3da", textColor: "#0f1e44", text: "Light rail services A, B, C, D, E, F, G and S run on the Bridgeport, Crownsburg, Embarcadero and Georgetown Lines and the Shuttle, linking Pacific Central, Union Station, Belasco City, Redsburgh and the airport.", photo: "photos/light-rail.jpg", photoAlt: "A light rail train waiting at a night platform at Junction Rd, its sign reading Centralia Commons." },
     { id: "bus", name: "Bus", letter: "B", color: "#f5a300", textColor: "#0f1e44", text: "Placeholder: describe the bus network." },
     { id: "regional", name: "Regional Rail", letter: "R", color: "#8932b8", textColor: "#ffffff", text: "Pacific Express Rail runs the Centralia Line and the Malibou Line from Pacific Central, out to the edges of Pacificana.", link: "#regional", linkLabel: "About Pacific Express Rail" }
   ],
@@ -28,7 +28,7 @@ const SITE = {
   // Leave image as "" to show "coming soon".
   map: {
     image: "map.png",
-    alt: "Network map. Light rail: Blue Line from Union Station to Redsburgh and Red Line from Pacific Central to Junction Rd. Regional rail: the Centralia Line and the Malibou Line, both from Pacific Central."
+    alt: "Network map of the light rail: the Blue, Brown, Green, Purple, Red and Silver Lines, the Shuttle, and the Pacific River."
   },
 
   // Routes used by the trip planner. Each line lists its stops in order, from one end to the other.
@@ -38,10 +38,15 @@ const SITE = {
   network: {
     sample: false,
     lines: [
-      { id: "lr-blue", mode: "light-rail", name: "Light Rail Blue Line", color: "#3ab3da", stops: ["Union Station", "Belasco City", "Redtown", "Fieldview", "Redlands", "15th Ave", "Redsburgh"] },
-      { id: "lr-red", mode: "light-rail", name: "Light Rail Red Line", color: "#b02e26", stops: ["Pacific Central", "Norwood Blvd", "Station Square", "Centralia Commons", "Dorchester Heights", "Belasco City", "Redtown", "Fieldview", "Redlands", "Junction Rd"] },
-      { id: "centralia", mode: "regional", name: "Centralia Line", color: "#80c71f", stops: ["Pacific Central", "Redsburgh", "Junction Heights", "Centralia"] },
-      { id: "malibou", mode: "regional", name: "Malibou Line", color: "#8932b8", stops: ["Pacific Central", "Redsburgh", "Junction Heights", "Malibou"] }
+      { id: "a", letter: "A", mode: "light-rail", name: "A Service", color: "#3c44aa", stops: ["Crownsburg", "Hampshire", "Curvetown", "Metropolis", "Union Station", "Belasco City", "Fieldview", "Redtown", "Redlands", "15th Ave", "Redsburgh"] },
+      { id: "b", letter: "B", mode: "light-rail", name: "B Service", color: "#3c44aa", stops: ["Crownsburg", "Hampshire", "Curvetown", "Metropolis", "Union Station", "Belasco City", "Dorchester Heights", "Station Square", "Norwood Blvd", "Pacific Central", "Redwood Bay"] },
+      { id: "c", letter: "C", mode: "light-rail", name: "C Service", color: "#f9801d", stops: ["Bridgeport", "Hampshire", "Curvetown", "Metropolis", "Union Station", "Belasco City", "Fieldview", "Redtown", "Station 17", "25th Street", "Queens"] },
+      { id: "d", letter: "D", mode: "light-rail", name: "D Service", color: "#f9801d", stops: ["Bridgeport", "Hampshire", "Curvetown", "Metropolis", "Union Station", "Belasco City", "Square Plaza", "Metrotech", "50th Street"] },
+      { id: "e", letter: "E", mode: "light-rail", name: "E Service", color: "#b02e26", stops: ["Embarcadero", "Pacific Central", "Norwood Blvd", "Station Square", "Centralia Commons", "Dorchester Heights", "Belasco City", "Fieldview", "Redtown", "Redlands", "15th Ave", "Redsburgh", "25th Street", "Queens"] },
+      { id: "f", letter: "F", mode: "light-rail", name: "F Service", color: "#b02e26", stops: ["Embarcadero", "Pacific Central", "Norwood Blvd", "Station Square", "Dorchester Heights", "Belasco City", "Fieldview", "Redtown", "Redlands", "Junction Rd", "Penn Ave", "Bronx Ave", "I-10", "Del Mar", "Civic Plaza", "Airport Way", "Redsburgh", "Station 17", "Riverside"] },
+      { id: "s", letter: "S", mode: "light-rail", name: "S Shuttle", color: "#9d9d97", stops: ["Redwood Bay", "Pacific Central", "Norwood Blvd", "Station Square", "Centralia Commons", "Dorchester Heights", "Belasco City", "Fieldview", "Redtown", "Station 17"] },
+      { id: "s-airport", letter: "S", mode: "light-rail", name: "S Shuttle (Airport)", color: "#9d9d97", stops: ["Airport Way", "Airport"] },
+      { id: "g", letter: "G", mode: "light-rail", name: "G Service", color: "#80c71f", stops: ["Georgetown", "Riverbanks", "Union Bayside", "Community Gardens", "Lloydstown", "Civic Banks", "Redsburgh", "15th Ave", "Redlands", "Redtown", "Fieldview", "Belasco City", "Union Station", "Metropolis", "Hightown", "Portland St", "Mali City", "Los Palmas"] }
     ]
   },
 

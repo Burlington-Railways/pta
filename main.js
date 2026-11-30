@@ -114,16 +114,15 @@
   const lineById = {};
   NET.lines.forEach((l) => { lineById[l.id] = l; });
   const lum = (hex) => { const n = parseInt(hex.replace("#", ""), 16); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); };
-  const lineBullet = (l) => {
+  const lineBullet = (l, size) => {
     const m = modeById[l.mode] || { letter: "?", color: "#555" };
     const c = l.color || m.color;
-    return `<span class="bullet" style="--c:${esc(c)};--t:${lum(c) > 0.35 ? "#0f1e44" : "#ffffff"}" aria-hidden="true">${esc(m.letter)}</span>`;
+    return `<span class="bullet ${size || ""}" style="--c:${esc(c)};--t:${lum(c) > 0.35 ? "#0f1e44" : "#ffffff"}" aria-hidden="true">${esc(l.letter || m.letter)}</span>`;
   };
   const stationSet = new Set();
   const atStation = {};
   NET.lines.forEach((l) => l.stops.forEach((s, i) => { stationSet.add(s); (atStation[s] = atStation[s] || []).push({ line: l.id, idx: i }); }));
   const stationList = Array.from(stationSet).sort();
-  $("stops-list").innerHTML = stationList.map((s) => `<option value="${esc(s)}"></option>`).join("");
   $("plan-sample").hidden = !NET.sample;
   if (!NET.lines.length) { $("planner").hidden = true; $("trip").innerHTML = `<p class="empty">The trip planner is coming soon.</p>`; }
 
@@ -135,6 +134,50 @@
     const part = stationList.filter((s) => s.toLowerCase().includes(t));
     return part.length === 1 ? part[0] : null;
   }
+  // ---- Stop picker (custom dropdown) ----
+  function makeCombo(input, next) {
+    const box = input.parentNode, list = box.querySelector(".combo-list"), btn = box.querySelector(".combo-btn");
+    let shown = [], active = -1;
+    const chips = (s) => {
+      const seen = new Set(), out = [];
+      (atStation[s] || []).forEach((a) => { const l = lineById[a.line], k = (l.letter || "") + l.color; if (!seen.has(k)) { seen.add(k); out.push(lineBullet(l, "small")); } });
+      return out.join("");
+    };
+    const isOpen = () => !list.hidden;
+    const setActive = (i) => {
+      active = i;
+      Array.from(list.children).forEach((li, n) => li.setAttribute("aria-selected", String(n === i)));
+      if (i >= 0 && list.children[i]) { input.setAttribute("aria-activedescendant", list.children[i].id); list.children[i].scrollIntoView({ block: "nearest" }); }
+      else input.removeAttribute("aria-activedescendant");
+    };
+    const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); setActive(-1); };
+    const open = (filter) => {
+      const q = (filter || "").trim().toLowerCase();
+      shown = stationList.filter((s) => !q || s.toLowerCase().includes(q))
+        .sort((a, b) => (b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)) || a.localeCompare(b));
+      list.innerHTML = shown.length
+        ? shown.map((s, n) => `<li role="option" id="${list.id}-${n}" data-i="${n}" aria-selected="false"><span class="co-name">${esc(s)}</span><span class="co-lines">${chips(s)}</span></li>`).join("")
+        : `<li class="co-empty" role="presentation">No stops match what you typed.</li>`;
+      list.hidden = false; input.setAttribute("aria-expanded", "true"); setActive(q && shown.length ? 0 : -1);
+    };
+    const choose = (s) => { input.value = s; close(); if (next && !next.value) next.focus(); else input.focus(); };
+    input.addEventListener("input", () => open(input.value));
+    input.addEventListener("focus", () => open(stationList.includes(input.value) ? "" : input.value));
+    input.addEventListener("click", () => { if (!isOpen()) open(stationList.includes(input.value) ? "" : input.value); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); if (!isOpen()) open(""); else setActive(Math.min(active + 1, shown.length - 1)); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); if (isOpen()) setActive(Math.max(active - 1, 0)); }
+      else if (e.key === "Enter" && isOpen() && active >= 0) { e.preventDefault(); choose(shown[active]); }
+      else if (e.key === "Escape" && isOpen()) { e.preventDefault(); close(); }
+      else if (e.key === "Tab") close();
+    });
+    list.addEventListener("mousedown", (e) => { e.preventDefault(); const li = e.target.closest("li[data-i]"); if (li) choose(shown[+li.dataset.i]); });
+    btn.addEventListener("mousedown", (e) => { e.preventDefault(); if (isOpen()) close(); else { input.focus(); open(""); } });
+    input.addEventListener("blur", close);
+  }
+  makeCombo($("plan-from"), $("plan-to"));
+  makeCombo($("plan-to"), null);
+
   const CHANGE_COST = 4;
   function route(from, to) {
     const key = (s, l) => s + "|" + l;
